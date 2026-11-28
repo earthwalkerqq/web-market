@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Document</title>
+    <style>
+        tr {
+            background-color: rgb(210, 240, 249);
+            font-family: Arial, Helvetica, sans-serif;
+            height: 30px;
+        }
+        
+        tr:hover {
+            background-color: rgb(188, 237, 252);
+        }
+    </style>
+    <script>
+        let outId = "";
+
+        function httpRequest(url) {
+            let req = new XMLHttpRequest();
+
+            req.onload = callback;
+            req.open("GET", url);
+
+            req.send();
+        }
+
+        function callback(e) {
+            let res = e.target.response;
+            res = JSON.parse(res)
+                // [(id, name, price, comment), (), (), (), ()]
+
+            document.getElementById(outId).innerHTML = res;
+        }
+
+        function get() {
+            outId = "table_db";
+            let url = "/cgi-bin/select_all.py";
+
+            httpRequest(url);
+        }
+
+        function insert() {
+            outId = "table_db";
+            let name = document.getElementById("in_name").value;
+            let price = document.getElementById("in_price").value;
+
+            let url = "/cgi-bin/insert.py?name=" + encodeURIComponent(name) + "&price=" + encodeURIComponent(price);
+            httpRequest(url);
+        }
+
+        function _delete() {
+            outId = "table_db";
+            let id = document.getElementById("del_id").value;
+
+            let url = "/cgi-bin/delete.py?id=" + encodeURIComponent(id);
+
+            httpRequest(url);
+        }
+
+        function update() {
+            outId = "table_db";
+            let id = document.getElementById("up_id").value;
+            let name = document.getElementById("up_name").value;
+            let price = document.getElementById("up_price").value;
+
+            let url = "/cgi-bin/update.py?id=" + encodeURIComponent(id) + "&name=" + encodeURIComponent(name) + "&price=" + encodeURIComponent(price);
+
+            httpRequest(url);
+        }
+
+        function getMax() {
+            outId = "buttonMax";
+            let url = "/cgi-bin/get_max.py";
+            httpRequest(url)
+        }
+
+        function getMin() {
+            outId = "buttonMin";
+            let url = "/cgi-bin/get_min.py";
+            httpRequest(url)
+        }
+
+        function getAvg() {
+            outId = "buttonAvg";
+            let url = "/cgi-bin/get_avg.py";
+            httpRequest(url)
+        }
+
+        let change_list = [];
+
+        function check_box_click(check_box) {
+            if (check_box.checked == true) {
+                change_list.push(check_box.id);
+            } else {
+                let indx = change_list.indexOf(check_box.id);
+                change_list.splice(indx, 1);
+            }
+            console.log(change_list);
+        }
+
+        function basket() {
+            if (change_list.length == 0) {
+                alert("Выберите товар для покупки");
+            } else {
+                let url = "/cgi-bin/basket.py?goods=" + encodeURIComponent(JSON.stringify(change_list));
+                window.open(url);
+            }
+        }
+    </script>
+</head>
+
+<body onload="get()" bgcolor="#ccdff3">
+    <p id="table_db"></p>
+    <table>
+        <tr>
+            <td>Наименование</td>
+            <td><input id="in_name"></td>
+            <td>Цена</td>
+            <td><input id="in_price"></td>
+            <td><button onclick="insert()">Добавить</button></td>
+        </tr>
+    </table><br><br>
+    <!-- удаление  -->
+    <table>
+        <tr>
+            <td>id</td>
+            <td><input id="del_id"></td>
+            <td><button onclick="_delete()">Удалить</button></td>
+        </tr>
+    </table><br><br>
+    <!-- обновление -->
+    <table>
+        <tr>
+            <td>id</td>
+            <td><input id="up_id"></td>
+            <td>Наименование</td>
+            <td><input id="up_name"></td>
+            <td>Цена</td>
+            <td><input id="up_price"></td>
+            <td><button onclick="update()">Добавить</button></td>
+        </tr>
+    </table><br>
+    <button id="buttonMax" onclick="getMax()">max(sql)</button>
+    <button id="buttonMin" onclick="getMin()">min(sql)</button>
+    <button id="buttonAvg" onclick="getAvg()">avg(sql)</button>
+    <br><br>
+    <button onclick="basket()">Корзина</button>
+</body>
+
+</html>
